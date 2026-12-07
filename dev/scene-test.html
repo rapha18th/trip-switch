@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scene Test Bench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..700,100,1&family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Atkinson+Hyperlegible+Mono:wght@500&display=swap">
+<style>
+  :root { --night:#1c1633; --night-2:#231c3e; --card:#2a2249; --line:#4a3e78; --ink:#fff3df; --ink-dim:#c9bedf; --gold:#ffb84d; --gold-ink:#2a1606; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--night); color: var(--ink); font: 15px/1.45 "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 14px 16px 6px; }
+  h1 { margin: 0; font: 700 26px Fraunces, Georgia, serif; font-variation-settings: "SOFT" 100, "WONK" 1; letter-spacing: -.01em; }
+  header p { margin: 2px 0 0; color: var(--ink-dim); font-size: 13px; }
+  .stage { padding: 10px 16px; overflow-x: auto; }
+  #root { width: 1280px; height: 96px; max-width: 100%; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; transition: width .3s, height .3s; }
+  #root[data-dark="trip"] { outline: 2px solid #ff4f74; }
+  .panel { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); padding: 6px 16px 24px; }
+  fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px 12px; margin: 0; background: var(--night-2); }
+  legend { padding: 0 6px; color: var(--gold); font-weight: 700; font-size: 13px; }
+  button, select { font: 600 13px "Atkinson Hyperlegible Next", system-ui, sans-serif; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin: 3px 3px 0 0; cursor: pointer; min-height: 32px; }
+  button:hover, button:focus-visible { border-color: var(--gold); outline: none; }
+  button.on { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
+  label { display: block; font-size: 13px; color: var(--ink-dim); margin-top: 6px; }
+  input[type=range] { width: 100%; accent-color: #ffb84d; }
+  .mono { font-family: "Atkinson Hyperlegible Mono", ui-monospace, "Cascadia Mono", Menlo, monospace; color: var(--ink); }
+  #log { font: 12px/1.4 "Atkinson Hyperlegible Mono", ui-monospace, monospace; color: var(--ink-dim); max-height: 140px; overflow: auto; white-space: pre-wrap; margin: 6px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Scene test bench</h1>
+  <p>Fake views drive scene.js and audio.js. Tap "Unlock sound" first. Reduced motion follows your OS setting.</p>
+</header>
+<div class="stage"><div id="root"></div></div>
+
+<div class="panel">
+  <fieldset>
+    <legend>Clock and load</legend>
+    <label>Phase
+      <select id="phase"><option>menu</option><option selected>evening</option><option>results</option></select>
+    </label>
+    <label>Clock <span class="mono" id="clockOut">17:00</span>
+      <input id="clock" type="range" min="0" max="120" step="1" value="0"></label>
+    <label>Street load <span class="mono" id="loadOut">8.0 kW</span> of 24
+      <input id="load" type="range" min="0" max="29" step="0.1" value="8"></label>
+    <button id="run">Run the evening</button>
+    <button id="step">Step 1 min</button>
+    <button id="fast">Fast x4</button>
+  </fieldset>
+
+  <fieldset>
+    <legend>Size</legend>
+    <button data-size="375x64">Phone 375 x 64</button>
+    <button data-size="375x96">Phone 375 x 96</button>
+    <button data-size="768x96">Tablet 768 x 96</button>
+    <button data-size="1280x96" class="on">Desktop 1280 x 96</button>
+    <button data-size="1280x180">Desktop 1280 x 180</button>
+    <button data-size="375x520">Title, phone</button>
+    <button data-size="1280x560">Title, desktop</button>
+  </fieldset>
+
+  <fieldset>
+    <legend>Power</legend>
+    <button id="tripMillers">Trip: the Millers</button>
+    <button id="tripMe">Trip: you</button>
+    <button id="restore">Restore</button>
+    <button id="ghost">Hover an oven (+3 kW)</button>
+    <button id="city">City flicker</button>
+  </fieldset>
+
+  <fieldset>
+    <legend>Guests and houses</legend>
+    <button id="walk">Guests walking</button>
+    <button id="leaveBtn">A group moves on</button>
+    <button id="homeBtn">A group goes home</button>
+    <button id="restless">Restless at No. 7</button>
+    <button id="bubble">Bubble</button>
+    <button id="tell">Millers' roof flickers</button>
+    <button id="blame">Blame on No. 9</button>
+    <button id="cold">Cold stove at No. 5</button>
+    <button id="gas">Your gas ring</button>
+    <button id="steam">Your dish is hot</button>
+    <button id="human">Second human at No. 3</button>
+  </fieldset>
+
+  <fieldset>
+    <legend>Title</legend>
+    <button id="tShow">Show the snow globe</button>
+    <button id="tShake">Shake</button>
+    <button id="tHide">Start cooking (zoom in)</button>
+  </fieldset>
+
+  <fieldset>
+    <legend>Sound</legend>
+    <button id="unlock">Unlock sound</button>
+    <button id="mute">Mute</button>
+    <div id="sounds"></div>
+    <pre id="log"></pre>
+  </fieldset>
+</div>
+
+<script type="module">
+import { createScene } from '/scene.js';
+import { createAudio } from '/audio.js';
+
+const $ = (id) => document.getElementById(id);
+const root = $('root');
+const scene = createScene(root);
+const audio = createAudio();
+const CAP = 24;
+const NAMES = { 1: 'Gogo Moyo', 3: 'The Nguyens', 5: 'The Garcias', 7: 'The Okafors', 9: 'The Millers', 11: 'Mai Tendai' };
+const SURN = ['The Ncubes', 'The Walshes', 'The Kims', 'The Sitholes', 'The Rossis', 'The Bandas', 'The Haddads', 'The Shumbas', 'The Silvas', 'The Parkers'];
+const FAVS = ['tea', 'rice', 'sadza', 'cake', 'crush', 'cocoa', 'eggnog', 'chicken'];
+
+const S = {
+  phase: 'evening', t: 0, load: 8, dark: null, darkUntil: 0, tick: 0, dinner: 1,
+  groups: [], nextG: 1, ev: 1, bubble: null, bubbleUntil: 0,
+  tell: false, blame: false, cold: false, gas: false, steam: false, human3: false, trips: [], lost: [],
+};
+let pending = [];
+const log = (m) => { const l = $('log'); l.textContent = `${m}\n${l.textContent}`.slice(0, 2000); };
+const clock = (t) => { const m = 1020 + t; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+const emit = (e) => { const ev = { id: S.ev++, t: S.t, ...e }; pending.push(ev); return ev; };
+const hx = (no) => no / 12;
+
+function view() {
+  const dark = S.phase === 'evening' ? S.dark : null;
+  const load = dark ? 0 : S.load;
+  const band = dark ? 'dark' : load > CAP ? 'over' : load >= CAP - 3 ? 'tight' : 'calm';
+  const seated = (no) => S.groups.filter((g) => g.h === no && ['seated', 'restless', 'leaving'].includes(g.state)).reduce((a, g) => a + g.size, 0);
+  return {
+    phase: S.phase, left: 60, t: S.t, clock: clock(S.t), dinner: S.dinner, street: 'Jacaranda Close', code: 'test', practice: true, you: 7,
+    grid: { cap: CAP, load: +load.toFixed(1), floor: 4, band, dark, darkLeft: dark ? Math.max(0, S.darkUntil - S.t) : 0,
+      trips: S.trips, lit: !dark },
+    houses: [1, 3, 5, 7, 9, 11].map((no) => {
+      const o = { no, name: NAMES[no], guests: Math.min(8, seated(no)), kw: dark ? 0 : +((load - 4) / 6).toFixed(1) };
+      if (no === 9 && S.lost.length) o.lost = S.lost.slice();
+      if (no === 7 || (no === 3 && S.human3)) o.human = true;
+      if (no === 3 && S.human3) o.name = 'Alex';
+      if (no === 9 && S.tell) o.tell = true;
+      if (no === 9 && S.blame) o.blame = 12;
+      if (no === 5 && S.cold) o.cold = true;
+      return o;
+    }),
+    groups: S.groups.map((g) => ({ id: g.id, name: g.name, size: g.size, wave: g.wave, fav: g.fav, state: g.state, h: g.h,
+      x0: g.x0, x1: g.x1, p: g.state === 'walking' || g.state === 'home' ? Math.min(1, +((S.tick - g.t0) / 3).toFixed(2)) : 1,
+      why: `${g.name} want ${g.fav}.` })),
+    bubble: S.bubble,
+    me: { no: 7, menu: ['tea', 'chicken', 'rice', 'coleslaw'], first: true, mix: false, ready: true, gas: 30,
+      tiles: [
+        { card: 'tea', slot: 'welcome', src: S.gas ? 'gas' : null, state: 'stocked', p: 0, kw: 2.2, gas: true, stock: 6, cap: 12, left: null },
+        { card: 'chicken', slot: 'main', src: 'oven', state: S.steam ? 'hot' : 'cooking', p: 0.6, kw: 3, gas: false },
+        { card: 'rice', slot: 'side', src: null, state: 'raw', p: 0, kw: 1.5, gas: true, startBy: 91 },
+        { card: 'coleslaw', slot: 'side', src: null, state: 'fresh', p: 1, kw: 0, gas: false },
+      ], cues: [] },
+  };
+}
+
+// Map events to sounds, the way the client will.
+function sounds(evs, v) {
+  for (const e of evs) {
+    if (e.type === 'trip') audio.play('trip');
+    else if (e.type === 'restore') audio.play('restore');
+    else if (e.type === 'lost') audio.play('lost');
+    else if (e.type === 'seat' && e.no === v.you) audio.play('arrive');
+    else if (e.type === 'leave' && e.no === v.you) audio.play('leave');
+    else if (e.type === 'bell') audio.play('bell');
+  }
+}
+
+function render() {
+  const v = view();
+  const evs = pending; pending = [];
+  if (S.bubble && S.tick >= S.bubbleUntil) S.bubble = null;
+  audio.setLoad(v.grid.dark ? 0 : v.grid.load / CAP);
+  sounds(evs, v);
+  scene.update(v, evs, performance.now());
+  $('clockOut').textContent = clock(S.t);
+  $('loadOut').textContent = `${S.load.toFixed(1)} kW`;
+  $('clock').value = S.t; $('phase').value = S.phase;
+  for (const e of evs) log(`${clock(e.t)} ${e.type}${e.who ? ' ' + e.who : ''}${e.no ? ' No. ' + e.no : ''}`);
+}
+
+function stepGroups() {
+  S.tick += 1;
+  for (const g of S.groups) {
+    if (g.state === 'walking' && S.tick - g.t0 >= 3) {
+      g.state = 'seated'; g.x0 = g.x1;
+      emit({ type: 'seat', g: g.id, no: g.h, size: g.size });
+    }
+  }
+  S.groups = S.groups.filter((g) => !(g.state === 'home' && S.tick - g.t0 > 6));
+}
+
+function tickOnce() {
+  stepGroups();
+  if (S.phase === 'evening') {
+    const was = S.t;
+    S.t = Math.min(120, S.t + 1);
+    if (S.dark === 'trip' && S.t >= S.darkUntil) { S.dark = null; emit({ type: 'restore', load: S.load, after: 'trip' }); }
+    if (S.t >= 117 && S.t < 120 && was !== S.t) audio.play('tick');
+    if (S.t === 110) emit({ type: 'bell', at: '18:50' });
+    if (S.t === 120 && was === 119) {
+      emit({ type: 'bell', at: '19:00' });
+      emit({ type: 'dinner', line: 'Jacaranda Close fed 17 of 24.' });
+      S.phase = 'results';
+    }
+  }
+  render();
+}
+
+let timer = null, rate = 1000;
+function setRun(on) {
+  clearInterval(timer); timer = null;
+  $('run').classList.toggle('on', on);
+  $('run').textContent = on ? 'Pause' : 'Run the evening';
+  if (on) timer = setInterval(tickOnce, rate);
+}
+$('run').onclick = () => setRun(!timer);
+$('step').onclick = () => tickOnce();
+$('fast').onclick = () => { rate = rate === 1000 ? 250 : 1000; $('fast').classList.toggle('on', rate === 250); if (timer) setRun(true); };
+$('clock').oninput = (e) => { S.t = +e.target.value; render(); };
+$('load').oninput = (e) => { S.load = +e.target.value; render(); };
+$('phase').onchange = (e) => { S.phase = e.target.value; if (S.phase === 'menu') { S.t = 0; S.groups = []; emit({ type: 'phase', phase: 'menu' }); } render(); };
+
+document.querySelectorAll('[data-size]').forEach((b) => b.onclick = () => {
+  const [w, h] = b.dataset.size.split('x').map(Number);
+  root.style.width = `${w}px`; root.style.height = `${h}px`;
+  document.querySelectorAll('[data-size]').forEach((x) => x.classList.toggle('on', x === b));
+});
+
+function trip(no) {
+  if (S.phase !== 'evening') { S.phase = 'evening'; }
+  S.dark = 'trip'; S.darkUntil = S.t + 5; S.trips.push(S.t);
+  const lost = no === 9 ? 'ham' : 'chicken';
+  if (no === 9) S.lost.push(lost);
+  emit({ type: 'trip', no, kind: 'switch', card: lost, src: 'oven', at: clock(S.t), lost, until: S.darkUntil });
+  emit({ type: 'lost', no, card: lost, name: NAMES[no], at: clock(S.t) });
+  emit({ type: 'breaker', no, cards: [lost] });
+  render();
+}
+$('tripMillers').onclick = () => trip(9);
+$('tripMe').onclick = () => trip(7);
+$('restore').onclick = () => { S.dark = null; emit({ type: 'restore', load: S.load, after: 'trip' }); render(); };
+let ghostOn = false;
+$('ghost').onclick = () => { ghostOn = !ghostOn; $('ghost').classList.toggle('on', ghostOn); scene.preview(ghostOn ? 3 : null); };
+$('city').onclick = () => scene.flickerCity();
+
+function spawn(toNo) {
+  const id = S.nextG++;
+  const end = id % 2 ? 0 : 1;
+  const g = { id, name: SURN[(id - 1) % SURN.length], size: 2 + (id % 2), wave: 'A', fav: FAVS[id % FAVS.length], state: 'walking',
+    h: toNo, x0: end, x1: hx(toNo), t0: S.tick };
+  S.groups.push(g);
+  emit({ type: 'arrive', g: id, name: g.name, size: g.size, end, wave: 'A' });
+  return g;
+}
+$('walk').onclick = () => {
+  const free = [1, 3, 5, 7, 9, 11];
+  spawn(free[Math.floor(Math.random() * 6)]);
+  spawn(7);
+  render();
+};
+$('leaveBtn').onclick = () => {
+  let g = S.groups.find((x) => x.h === 7 && x.state !== 'walking' && x.state !== 'home') || S.groups.find((x) => x.state !== 'walking' && x.state !== 'home');
+  if (!g) { log('Seat a group first: Guests walking, then Step x3.'); return; }
+  const from = g.h, to = from === 1 ? 11 : 1;
+  g.state = 'walking'; g.x0 = hx(from); g.x1 = hx(to); g.h = to; g.t0 = S.tick;
+  emit({ type: 'leave', g: g.id, no: from, to, why: 'poach' });
+  S.bubble = { no: null, g: g.id, text: `${g.name} moved on to ${NAMES[to]}'s.` }; S.bubbleUntil = S.tick + 3;
+  render();
+};
+$('homeBtn').onclick = () => {
+  const g = S.groups.find((x) => x.state !== 'walking' && x.state !== 'home');
+  if (!g) { log('Seat a group first.'); return; }
+  const x = hx(g.h);
+  g.state = 'home'; g.x0 = x; g.x1 = x < 0.5 ? 0 : 1; g.t0 = S.tick;
+  emit({ type: 'home', g: g.id, no: g.h });
+  render();
+};
+$('restless').onclick = () => {
+  const gs = S.groups.filter((x) => x.h === 7 && ['seated', 'restless', 'leaving'].includes(x.state));
+  if (!gs.length) { log('Seat a group at No. 7 first.'); return; }
+  const g = gs[0];
+  g.state = g.state === 'seated' ? 'restless' : g.state === 'restless' ? 'leaving' : 'seated';
+  log(`${g.name}: ${g.state}`);
+  render();
+};
+$('bubble').onclick = () => {
+  const texts = [[1, 'There is always tea at Gogo\'s.'], [9, 'Sorry, that was us.'], [3, 'Waiting.'], [7, 'Over to you.']];
+  const [no, text] = texts[Math.floor(Math.random() * texts.length)];
+  S.bubble = { no, g: null, text }; S.bubbleUntil = S.tick + 3;
+  emit({ type: 'bubble', no, text });
+  render();
+};
+const toggle = (k, id) => { S[k] = !S[k]; $(id).classList.toggle('on', S[k]); render(); };
+$('tell').onclick = () => toggle('tell', 'tell');
+$('blame').onclick = () => toggle('blame', 'blame');
+$('cold').onclick = () => toggle('cold', 'cold');
+$('gas').onclick = () => { toggle('gas', 'gas'); if (S.gas) audio.play('gasIgnite'); };
+$('steam').onclick = () => toggle('steam', 'steam');
+$('human').onclick = () => toggle('human3', 'human');
+
+$('tShow').onclick = () => { scene.showTitle(); };
+$('tShake').onclick = () => { audio.unlock(); scene.shake(); };
+$('tHide').onclick = async () => { audio.unlock(); await scene.hideTitle(); log('Title gone.'); };
+
+$('unlock').onclick = () => { const ok = audio.unlock(); $('unlock').classList.toggle('on', ok); setTimeout(render, 50); };
+const syncMute = () => { $('mute').classList.toggle('on', audio.muted); $('mute').textContent = audio.muted ? 'Muted' : 'Mute'; };
+$('mute').onclick = () => { audio.setMuted(!audio.muted); syncMute(); };
+syncMute();
+for (const n of ['on', 'off', 'refuse', 'riskFill', 'trip', 'lost', 'restore', 'arrive', 'leave', 'gasIgnite', 'kettleDone', 'bell', 'tick', 'carol']) {
+  const b = document.createElement('button');
+  b.textContent = n;
+  b.onclick = () => { audio.unlock(); setTimeout(() => { const ok = audio.play(n); if (!ok) log(`${n}: not played (locked, muted or limited)`); }, 30); };
+  $('sounds').appendChild(b);
+}
+render();
+</script>
+</body>
+</html>

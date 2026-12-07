@@ -1,0 +1,12 @@
+node_modules/
+.netlify/
+STATE.md
+LOCKED.md
+PROTOCOL.md
+BALANCE.md
+archive/
+DEPLOY.md
+V3_BRIEF.md
+V3_CONTRACT.md
+SUBMISSION.md
+.agents/

@@ -1,0 +1,25 @@
+{
+  "name": "trip-switch",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Six kitchens, one transformer. A Christmas dinner on a shared street, held by one Netlify Server.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node dev/serve.mjs",
+    "sim": "node tools/sim.mjs",
+    "smoke": "node tools/smoke.mjs",
+    "check": "node tools/client-check.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "11.1.12",
+    "@netlify/server": "0.1.6"
+  },
+  "devDependencies": {
+    "jsqr": "1.4.0",
+    "qrcode-generator": "2.0.4",
+    "ws": "8.23.1"
+  }
+}
